@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Finance</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+     <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+</head>
+<body>
+    <h1>
+        Finance Data (past {{range}} days)
+    </h1>
+    <div class="container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Stock</th>
+                    <th>Variation</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in final_variations %}
+                    <tr>
+                        <td>{{ item.ticker }}</td>
+                        <td class="{{item.type}}">{{ '%.2f'|format(item.variation) }}%</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="container">
+        <canvas id="stockChart"></canvas>
+    </div>
+    <script>
+        const rawData = {{ graph_data | safe }};
+        const tickers = Object.keys(Object.values(rawData)[0]);
+
+        const datasets = tickers.map((ticker, i) => {
+            const dateKeys = Object.keys(rawData);
+        
+            const sortedDates = dateKeys.sort((a, b) => new Date(a) - new Date(b));
+
+            
+            const dataPoints = sortedDates.map(dateStr => ({
+                x: new Date(dateStr),
+                y: rawData[dateStr][ticker]
+            }));
+
+            
+            const lastValue = dataPoints.length > 0 ? dataPoints[dataPoints.length - 1].y : null;
+            return {
+                label: `${ticker}${lastValue !== null ? ` (${lastValue.toFixed(2)}%)` : ''}`,
+                data: dataPoints,
+                borderWidth: 2,
+                fill: false,
+                tension: 0.2,
+                pointRadius: 3
+            };
+        });
+
+        const ctx = document.getElementById('stockChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: { datasets },
+            options: {
+                responsive: true,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Normalized Stock Performance (%)'
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => `${ctx.dataset.label.split('(')[0]}: ${ctx.formattedValue}%`
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        type: 'time',            
+                        time: {
+                            unit: 'day',
+                            tooltipFormat: 'MMM dd'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Date'
+                        }
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'Performance (%)'
+                        },
+                        grid: { drawBorder: false }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

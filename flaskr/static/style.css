@@ -1,0 +1,32 @@
+body{
+    font-family: Verdana, Geneva, Tahoma, sans-serif
+}
+
+img {
+    max-width: 90%;
+}
+
+.container{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem
+}
+
+td, th{
+    border: solid 1px #bababa;
+    border-collapse: collapse;
+}
+
+table{
+    text-align: center;
+    min-width: 50%;
+}
+
+.positive{
+    color: green;
+}
+
+.negative{
+    color: red;
+}

@@ -1,0 +1,6 @@
+services:
+  yfinance:
+    build: .
+    container_name: yfinance
+    ports:
+      - "5000:5000"
